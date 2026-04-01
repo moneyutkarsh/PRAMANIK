@@ -16,22 +16,22 @@ export default function MultiFrameworkScore({ scores = {} }) {
   }));
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-4">
       {data.map((fw, i) => (
         <motion.div
           key={fw.id}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: i * 0.1 }}
-          className="glass-card p-6 flex flex-col items-center justify-center relative overflow-hidden"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="surface rounded-[32px] p-10 flex flex-col items-center justify-center relative overflow-hidden group hover:border-white/20 transition-all shadow-2xl"
         >
-          {/* Background Glow */}
+          {/* Background Atmosphere */}
           <div 
-            className="absolute inset-0 opacity-[0.03] pointer-events-none" 
+            className="absolute inset-0 opacity-[0.05] pointer-events-none transition-opacity group-hover:opacity-[0.08]" 
             style={{ background: `radial-gradient(circle at center, ${fw.color} 0%, transparent 70%)` }}
           />
           
-          <div className="w-full h-48 relative">
+          <div className="w-full h-56 relative mb-8">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -41,8 +41,8 @@ export default function MultiFrameworkScore({ scores = {} }) {
                   ]}
                   cx="50%"
                   cy="50%"
-                  innerRadius={55}
-                  outerRadius={75}
+                  innerRadius={65}
+                  outerRadius={85}
                   startAngle={90}
                   endAngle={-270}
                   paddingAngle={0}
@@ -50,7 +50,7 @@ export default function MultiFrameworkScore({ scores = {} }) {
                   stroke="none"
                 >
                   <Cell fill={fw.color} />
-                  <Cell fill="rgba(255,255,255,0.05)" />
+                  <Cell fill="rgba(255,255,255,0.03)" />
                   <Label
                     content={({ viewBox }) => {
                       const { cx, cy } = viewBox;
@@ -59,7 +59,7 @@ export default function MultiFrameworkScore({ scores = {} }) {
                           <tspan
                             x={cx}
                             y={cy}
-                            className="text-2xl font-bold fill-[hsl(var(--text-primary))]"
+                            className="text-[32px] font-display font-black fill-[hsl(var(--col-text))]"
                           >
                             {fw.score}%
                           </tspan>
@@ -72,14 +72,14 @@ export default function MultiFrameworkScore({ scores = {} }) {
             </ResponsiveContainer>
             
             {/* Framework Icon */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-10 opacity-20">
-               <fw.icon className="w-5 h-5" style={{ color: fw.color }} />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-12 opacity-30 group-hover:opacity-60 transition-opacity">
+               <fw.icon className="w-6 h-6" style={{ color: fw.color }} />
             </div>
           </div>
 
-          <div className="text-center mt-2">
-            <h4 className="font-bold text-lg mb-1">{fw.name}</h4>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[hsl(var(--text-muted))]">
+          <div className="text-center relative z-10">
+            <h4 className="font-display font-bold text-[22px] tracking-tight mb-2">{fw.name}</h4>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] opacity-40">
               {fw.score >= 80 ? "Audit Ready" : fw.score >= 50 ? "In Progress" : "Gaps Detected"}
             </p>
           </div>

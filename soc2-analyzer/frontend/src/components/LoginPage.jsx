@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Shield, ArrowRight, Lock, Mail, Globe, Zap, CheckCircle, ChevronLeft } from "lucide-react";
+import { Shield, ArrowRight, Lock, Mail, ChevronLeft } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 export default function LoginPage({ onLogin, onBack }) {
@@ -10,111 +10,98 @@ export default function LoginPage({ onLogin, onBack }) {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-[1fr_minmax(420px,520px)] bg-[hsl(var(--col-bg))] text-[hsl(var(--col-text))] font-sans selection:bg-[hsl(var(--col-indigo)/0.3)]">
+    <div className="min-h-screen relative flex items-center justify-center bg-[hsl(var(--col-bg))] text-[hsl(var(--col-text))] font-sans overflow-hidden p-6 selection:bg-[hsl(var(--col-indigo)/0.3)]">
       
-      {/* ── LEFT — Branding Canvas ── */}
-      <section className="relative hidden lg:flex flex-col justify-between p-16 overflow-hidden border-r border-[hsl(var(--col-border))/0.4]">
-        {/* Abstract Background */}
-        <div className="absolute inset-0 -z-10 bg-[hsl(var(--col-surface)/0.4)]">
-           <div className="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] rounded-full opacity-10"
-                style={{ background:"radial-gradient(circle, hsl(var(--col-indigo)/0.2) 0%, transparent 70%)" }} />
-           <div className="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] rounded-full opacity-10"
-                style={{ background:"radial-gradient(circle, hsl(var(--col-violet)/0.2) 0%, transparent 70%)" }} />
-        </div>
+      {/* ── ATMOSPHERIC BACKGROUND ── */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute top-[-20%] left-[-10%] w-[80vw] h-[80vw] rounded-full blur-[120px] opacity-20 animate-breathe"
+             style={{ background:"radial-gradient(circle, hsl(var(--col-indigo)/0.3) 0%, transparent 70%)" }} />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] rounded-full blur-[100px] opacity-10 animate-breathe"
+             style={{ background:"radial-gradient(circle, hsl(var(--col-coral)/0.2) 0%, transparent 70%)" }} />
+      </div>
 
-        <div>
-          <div className="flex items-center gap-3 mb-16">
-            <div className="w-8 h-8 rounded-[9px] flex items-center justify-center flex-shrink-0"
-                 style={{ background:"linear-gradient(135deg,hsl(var(--col-indigo)),hsl(var(--col-violet)))" }}>
-              <Shield className="w-4 h-4 text-white" />
-            </div>
-            <span className="font-display font-bold text-[18px] tracking-tight">Pramanik</span>
+      {/* ── TOP NAV ── */}
+      <nav className="absolute top-0 inset-x-0 z-20 max-w-[1400px] mx-auto px-8 py-8 flex items-center justify-between pointer-events-none">
+        <div className="flex items-center gap-3 pointer-events-auto cursor-pointer" onClick={onBack}>
+          <div className="w-8 h-8 rounded-[9px] flex items-center justify-center flex-shrink-0"
+               style={{ background:"linear-gradient(135deg,hsl(var(--col-indigo)),hsl(var(--col-coral)))" }}>
+            <Shield className="w-4 h-4 text-white" />
+          </div>
+          <span className="font-display font-bold text-[18px] tracking-tight">Pramanik</span>
+        </div>
+        <div className="flex items-center gap-4 pointer-events-auto">
+          {onBack && (
+            <button onClick={onBack} className="p-2 rounded-full hover:bg-white/5 transition-colors opacity-40 hover:opacity-100">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+          )}
+          <ThemeToggle />
+        </div>
+      </nav>
+
+      {/* ── CENTRAL FROSTED SLAB ── */}
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.98, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-[460px] glass rounded-[40px] p-12 md:p-16 overflow-hidden md:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.6)]"
+      >
+        <div className="relative z-10">
+          <div className="text-center mb-12">
+            <h2 className="font-display font-black text-[42px] tracking-tighter leading-tight mb-4">
+              Access <span className="grad-text">Vault.</span>
+            </h2>
+            <p className="text-[14px] font-medium opacity-40 uppercase tracking-[0.15em] font-mono">Restricted Personnel Only</p>
           </div>
 
-          <motion.div initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.8, ease:"easeOut" }}>
-            <h1 className="font-display font-black text-[64px] leading-[0.95] tracking-[-0.04em] mb-10">
-               Compliance <br/> <span className="grad-text">Reimagined.</span>
-            </h1>
-            <p className="text-[17px] max-w-sm font-medium opacity-60 leading-relaxed">
-               Access the world's first AI-powered evidence collector and compliance manifest manager.
-            </p>
-          </motion.div>
-        </div>
-
-        <div className="space-y-4">
-           {[
-             { label:"LLaMA-3.3 Core", icon:Zap, col:"indigo" },
-             { label:"ISO 27001 Prepared", icon:Globe, col:"violet" },
-             { label:"Vault Secured", icon:Lock, col:"emerald" },
-           ].map((badge, i) => (
-             <div key={i} className="flex items-center gap-3 py-2 px-3.5 rounded-xl bg-white/[0.03] border border-white/5 w-fit shadow-sm">
-                <badge.icon className={`w-3.5 h-3.5 text-[hsl(var(--col-${badge.col}))]`} />
-                <span className="text-[11px] font-mono font-bold uppercase tracking-widest opacity-80">{badge.label}</span>
-             </div>
-           ))}
-        </div>
-      </section>
-
-      {/* ── RIGHT — Form ── */}
-      <main className="flex flex-col items-center justify-center p-8 sm:p-20 relative bg-[hsl(var(--col-bg))]">
-        <div className="absolute top-8 right-8 flex items-center gap-4">
-           {onBack && (
-             <button onClick={onBack} className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors" title="Go Back">
-                <ChevronLeft className="w-4 h-4" />
-             </button>
-           )}
-           <ThemeToggle />
-        </div>
-
-        <motion.div initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} transition={{ duration:0.6, delay:0.2 }} className="w-full max-w-[340px] flex flex-col items-center">
-          
-          <div className="w-14 h-14 rounded-2xl surface-raise flex items-center justify-center mb-8 text-[hsl(var(--col-indigo))] shadow-xl">
-            <Lock className="w-6 h-6" />
-          </div>
-
-          <div className="text-center mb-10">
-            <h2 className="font-display font-black text-[32px] tracking-tight leading-tight mb-2">Sign In</h2>
-            <p className="text-[14px] font-medium opacity-40">Analyse your infrastructure manifest</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="w-full space-y-4">
-            <div className="space-y-1.5">
-              <label className="font-mono text-[10px] font-bold uppercase tracking-widest opacity-60 ml-1">Identity</label>
-              <div className="relative group">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--col-muted))] group-focus-within:text-[hsl(var(--col-indigo))] transition-colors" />
+          <form onSubmit={handleSubmit} className="space-y-8">
+            <div className="space-y-2 group">
+              <label className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] opacity-30 ml-1 transition-opacity group-focus-within:opacity-100">Identity</label>
+              <div className="relative">
                 <input 
                   name="email"
                   type="email" 
                   placeholder="you@pramanik.ai"
-                  className="w-full bg-white/[0.03] border border-[hsl(var(--col-border))] rounded-xl pl-11 pr-4 py-3.5 text-[14px] focus:outline-none focus:border-[hsl(var(--col-indigo)/0.5)] focus:ring-4 focus:ring-[hsl(var(--col-indigo)/0.05)] transition-all font-medium"
+                  required
+                  className="w-full bg-transparent border-b border-[hsl(var(--col-border))] pb-4 text-[18px] font-display focus:outline-none focus:border-[hsl(var(--col-indigo))] transition-all placeholder:opacity-10"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="font-mono text-[10px] font-bold uppercase tracking-widest opacity-60 ml-1">Passkey</label>
-              <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--col-muted))] group-focus-within:text-[hsl(var(--col-indigo))] transition-colors" />
+            <div className="space-y-2 group">
+              <label className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] opacity-30 ml-1 transition-opacity group-focus-within:opacity-100">Passkey</label>
+              <div className="relative">
                 <input 
                   name="password"
                   type="password" 
                   placeholder="••••••••"
-                  className="w-full bg-white/[0.03] border border-[hsl(var(--col-border))] rounded-xl pl-11 pr-4 py-3.5 text-[14px] focus:outline-none focus:border-[hsl(var(--col-indigo)/0.5)] focus:ring-4 focus:ring-[hsl(var(--col-indigo)/0.05)] transition-all font-mono"
+                  required
+                  className="w-full bg-transparent border-b border-[hsl(var(--col-border))] pb-4 text-[18px] font-mono focus:outline-none focus:border-[hsl(var(--col-indigo))] transition-all placeholder:opacity-10"
                 />
               </div>
             </div>
 
-            <button type="submit" className="btn-primary w-full py-4 mt-4 font-mono uppercase tracking-[0.2em] text-[11px] font-bold group shadow-2xl">
-               Access Vault
-               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            <div className="pt-6">
+              <button type="submit" className="btn-primary w-full group relative">
+                <span className="relative z-10 flex items-center justify-center gap-3">
+                  Open Subsystem
+                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </button>
+            </div>
           </form>
 
-          <p className="mt-10 text-[11px] font-mono font-bold uppercase tracking-widest opacity-20 text-center">
-             Restricted Enterprise Data Channel
-          </p>
-        </motion.div>
-      </main>
+          <div className="mt-12 flex items-center justify-center gap-8 opacity-20 grayscale scroll-reveal">
+             <div className="h-px flex-1 bg-[hsl(var(--col-border))]" />
+             <p className="text-[9px] font-mono font-bold uppercase tracking-widest whitespace-nowrap">AES-256 Protocol active</p>
+             <div className="h-px flex-1 bg-[hsl(var(--col-border))]" />
+          </div>
+        </div>
+
+        {/* Interior highlight flare */}
+        <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-white/5 rounded-full blur-[60px] pointer-events-none" />
+      </motion.div>
+
     </div>
   );
 }

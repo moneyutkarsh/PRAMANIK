@@ -1,41 +1,37 @@
 /* ─── Google Fonts — Custom Matrix ─── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Cyber Obsidian Palette v2.1 ─── */
+/* ─── Pastel Aqua / Emerald Palette ─── */
 @layer base {
   :root {
-    /* The Background: Deepest Basalt */
-    --col-bg:       222 25% 4%;       /* Midnight Ink */
-    --col-surface:  222 20% 8%;       /* Slate Surface */
-    --col-raise:    222 18% 12%;      /* Lighter Slate */
-    --col-border:   222 15% 16%;      /* Subtle Line */
+    /* Foundation - Pastel Off-White */
+    --col-bg:       160 20% 98%;      /* Very soft minty off-white */
+    --col-surface:  0 0% 100%;        /* Pure White */
+    --col-raise:    0 0% 100%;
+    --col-border:   160 15% 90%;      /* Soft teal-tinted separator */
     
-    /* The Accents: Indigo & Violet */
-    --col-indigo:   245 75% 62%;      /* Primary Logic */
-    --col-violet:   265 65% 58%;      /* Deep Intelligence */
-    --col-emerald:  142 70% 50%;      /* Success State */
-    --col-ruby:     355 75% 55%;      /* Alert State */
-    --col-amber:     35 85% 58%;      /* Warning State */
+    /* Brand Primary - Pastel Aqua & Emerald */
+    --col-primary:  175 70% 40%;      /* #1eaba3 - Fresh Aqua */
+    --col-accent:   150 70% 45%;      /* #22c55e - Emerald Green */
     
-    --col-text:     222 10% 98%;      /* Pure White */
-    --col-muted:    222 10% 55%;      /* Faded Text */
-    --col-sub:      222 15% 78%;      /* Light Gray */
-
-    --accent:       var(--col-indigo);
+    /* Text Hierarchy (Dark on Light) */
+    --col-text:     180 30% 15%;      /* Deep Slate/Teal Black */
+    --col-muted:    170 15% 45%;      /* Muted Teal Gray */
+    --col-sub:      175 20% 35%;      /* Dark Teal Gray */
   }
 
-  .light {
-    --col-bg:       0 0% 100%;
-    --col-surface:  0 0% 97%;
-    --col-raise:    0 0% 94%;
-    --col-border:   0 0% 88%;
-    --col-text:     222 25% 10%;
-    --col-muted:    222 10% 45%;
-    --col-sub:      222 15% 30%;
+  .dark {
+    --col-bg:       180 30% 6%;
+    --col-surface:  180 25% 9%;
+    --col-raise:    180 20% 12%;
+    --col-border:   180 15% 18%;
+    --col-text:     180 20% 98%;
+    --col-muted:    180 15% 55%;
+    --col-sub:      180 20% 75%;
   }
 
   * {
@@ -47,85 +43,124 @@
     background-color: hsl(var(--col-bg));
     color: hsl(var(--col-text));
     font-family: 'Inter', system-ui, sans-serif;
-    font-size: 15px;
+    font-size: 15px; 
   }
 }
 
-/* ─── Premium Components ─── */
+/* ─── Precise Components ─── */
 @layer components {
-  .font-display { font-family: 'Outfit', sans-serif; }
+  /* Using Inter for display instead of Playfair */
+  .font-display { font-family: 'Inter', sans-serif; letter-spacing: -0.03em; }
   .font-mono    { font-family: 'JetBrains Mono', monospace; }
 
-  /* Layered Surfaces */
   .surface {
     background: hsl(var(--col-surface));
     border: 1px solid hsl(var(--col-border));
-    box-shadow: 0 4px 20px -4px rgba(0,0,0,0.3);
+    transition: all 0.2s ease;
+  }
+  
+  .surface-raise {
+    background: hsl(var(--col-raise));
+    border: 1px solid hsl(var(--col-border));
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }
   
   .glass {
-    background: hsla(222, 25%, 8%, 0.7);
-    backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid hsla(222, 10%, 25%, 0.4);
+    background: hsla(0, 0%, 100%, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--col-border));
   }
 
-  /* ── Premium Buttons — Humanized ── */
-  
+  /* ── Clean Buttons ── */
   .btn-primary {
-    @apply relative inline-flex items-center justify-center gap-2 font-bold text-white
-           rounded-[11px] transition-all duration-300 overflow-hidden select-none px-6 py-3.5;
-    background: linear-gradient(135deg, hsl(var(--col-indigo)), hsl(var(--col-violet)));
+    --color: hsl(var(--col-primary));
+    --color2: #ffffff;
+    padding: 0.8em 1.75em;
+    background-color: transparent;
+    border-radius: 6px;
+    border: 2px solid var(--color);
+    transition: .5s;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 1;
+    font-weight: 600;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
   }
-  .btn-primary::after {
-    content: ''; @apply absolute inset-0 opacity-0 transition-opacity duration-500 bg-white/10;
+
+  .btn-primary::after, .btn-primary::before {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: skew(90deg) translate(-50%, -50%);
+    position: absolute;
+    inset: 50%;
+    left: 25%;
+    z-index: -1;
+    transition: .5s ease-out;
+    background-color: var(--color);
   }
+
+  .btn-primary::before {
+    top: -50%;
+    left: -25%;
+    transform: skew(90deg) rotate(180deg) translate(-50%, -50%);
+  }
+
+  .btn-primary:hover::before {
+    transform: skew(45deg) rotate(180deg) translate(-50%, -50%);
+  }
+
+  .btn-primary:hover::after {
+    transform: skew(45deg) translate(-50%, -50%);
+  }
+
   .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px -6px hsl(var(--col-indigo) / 0.5);
+    color: var(--color2);
   }
-  .btn-primary:hover::after { opacity: 1; }
-  .btn-primary:active { transform: translateY(0); }
+
+  .btn-primary:active {
+    filter: brightness(.7);
+    transform: scale(.98);
+  }
 
   .btn-secondary {
-    @apply relative inline-flex items-center justify-center gap-2 font-medium text-[hsl(var(--col-text))]
-           rounded-[11px] border border-[hsl(var(--col-border))] bg-[hsl(var(--col-surface))] px-6 py-3.5
-           transition-all duration-200;
-  }
-  .btn-secondary:hover {
-    background: hsla(222, 15%, 15%, 0.5);
-    border-color: hsla(222, 10%, 40%, 0.5);
-    transform: translateY(-1px);
+    @apply relative inline-flex items-center justify-center gap-2 font-semibold text-[hsl(var(--col-text))]
+           rounded-full border border-[hsl(var(--col-border))] bg-white px-6 py-3
+           transition-colors hover:bg-teal-50/50;
   }
 
-  /* ── Tags ── */
-  .tag {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider;
-    border: 1px solid hsla(0, 0%, 100%, 0.1);
-  }
-  .tag-indigo  { background: hsl(var(--col-indigo) / 0.1); color: hsl(var(--col-indigo)); border-color: hsl(var(--col-indigo) / 0.2); }
-  .tag-violet  { background: hsl(var(--col-violet) / 0.1); color: hsl(var(--col-violet)); border-color: hsl(var(--col-violet) / 0.2); }
-  .tag-emerald { background: hsl(var(--col-emerald) / 0.1); color: hsl(var(--col-emerald)); border-color: hsl(var(--col-emerald) / 0.2); }
-  .tag-muted   { background: hsla(0,0%,100%, 0.05); color: hsla(0,0%,100%, 0.5); }
-
-  /* ── Text Gradients ── */
-  .grad-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-[hsl(var(--col-indigo))];
+  /* ── Background Patterns ── */
+  .bg-pattern-plus {
+    background-image: 
+      radial-gradient(circle at 12px 12px, hsl(var(--col-primary) / 0.15) 2px, transparent 2px),
+      linear-gradient(0deg, transparent 23px, hsl(var(--col-primary) / 0.08) 23px, hsl(var(--col-primary) / 0.08) 25px, transparent 25px),
+      linear-gradient(90deg, transparent 23px, hsl(var(--col-primary) / 0.08) 23px, hsl(var(--col-primary) / 0.08) 25px, transparent 25px);
+    background-size: 48px 48px;
   }
 }
 
-/* ─── Micro-animations ─── */
-@keyframes breathe {
-  0%, 100% { opacity: 0.12; transform: scale(1); }
-  50% { opacity: 0.18; transform: scale(1.05); }
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
-.animate-breathe { animation: breathe 8s ease-in-out infinite; }
-
-@keyframes shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+  display: flex;
 }
-.shimmer-sweep { @apply relative overflow-hidden; }
-.shimmer-sweep::before {
-  content: ""; @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent;
-  animation: shimmer 2.5s infinite;
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 12s linear infinite;
 }

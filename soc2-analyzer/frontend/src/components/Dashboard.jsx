@@ -1,185 +1,174 @@
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { 
-  BarChart3, Shield, AlertTriangle, CheckCircle2, 
-  FileText, Settings, LogOut, ChevronRight, Search, 
-  Bell, Filter, Download, Zap, Layers, Globe
+  Shield, AlertTriangle, CheckCircle2, 
+  LogOut, ChevronRight, Zap, Globe, MoreHorizontal, LayoutGrid,
+  RefreshCw
 } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
-// ─────────────────────────────────────────
-const rise = {
-  hidden:  { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
+// Minimal fade animations
+const fadeUp = {
+  hidden:  { opacity: 0, y: 15 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.2, 0, 0, 1] } }
+};
+
+const staggerContainer = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } }
 };
 
 export default function Dashboard({ data, config, onReset, user, onLogout }) {
   const [activeTab, setActiveTab] = useState("overview");
 
-  // Use real data from props or defaults
   const score = data?.score || 92;
   const criticalGaps = data?.gaps || 2;
   const userName = user?.split('@')[0] || "Pratyush";
 
+  const navItems = [
+    { id: "overview", label: "Overview", icon: LayoutGrid },
+    { id: "audits", label: "Compliance", icon: Shield },
+    { id: "engine", label: "Engine", icon: Zap },
+    { id: "topology", label: "Topology", icon: Globe },
+  ];
+
   return (
-    <div className="flex h-screen bg-[hsl(var(--col-bg))] text-[hsl(var(--col-text))] font-sans overflow-hidden">
+    <div className="min-h-screen bg-[hsl(var(--col-bg))] text-[hsl(var(--col-text))] pb-40 relative selection:bg-[hsl(var(--col-primary)/0.3)]">
       
-      {/* ── SIDEBAR — Black Gloss ── */}
-      <aside className="w-[240px] flex-shrink-0 border-r border-[hsl(var(--col-border))/0.4] bg-[hsl(var(--col-surface)/0.6)] backdrop-blur-xl flex flex-col z-30">
-        <div className="p-6 flex items-center gap-3">
-          <div className="w-7 h-7 rounded-[8px] flex items-center justify-center flex-shrink-0"
-               style={{ background:"linear-gradient(135deg,hsl(var(--col-indigo)),hsl(var(--col-violet)))" }}>
-            <Shield className="w-3.5 h-3.5 text-white" />
-          </div>
-          <span className="font-display font-bold text-[17px] tracking-tight">Pramanik</span>
-        </div>
+      {/* ── Ambient Noise Texture ── */}
+      <div className="noise-bg" />
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {[
-            { id:"overview", label:"Snapshot", icon:BarChart3 },
-            { id:"audits",   label:"Compliance", icon:Shield },
-            { id:"engine",   label:"AI Engine", icon:Zap },
-            { id:"artifacts",label:"Evidence", icon:FileText },
-            { id:"network",  label:"Topology", icon:Globe },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-[10px] text-[13px] font-medium transition-all
-                ${activeTab === item.id 
-                  ? "bg-[hsl(var(--col-indigo)/0.1)] text-[hsl(var(--col-indigo))] font-bold" 
-                  : "text-[hsl(var(--col-muted))] hover:bg-white/5 hover:text-[hsl(var(--col-text))]"
-                }`}
-            >
-              <item.icon className={`w-4 h-4 ${activeTab === item.id ? "opacity-100" : "opacity-50"}`} />
-              {item.label}
-              {activeTab === item.id && <motion.div layoutId="active" className="ml-auto w-1 h-3 rounded-full bg-[hsl(var(--col-indigo))]" />}
+      {/* ── TOP HEADER ── */}
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-[hsl(var(--col-border)/0.5)] bg-[hsl(var(--col-bg)/0.8)] backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-6">
+             <div className="flex items-center gap-3">
+               <Shield className="w-5 h-5 text-[hsl(var(--col-text))]" />
+               <h2 className="font-semibold tracking-tight text-[15px]">Pramanik</h2>
+             </div>
+             
+             {/* Destop Nav Tabs integrated into header */}
+             <nav className="hidden md:flex items-center gap-1 ml-6 pl-6 border-l border-[hsl(var(--col-border))]">
+               {navItems.map(item => (
+                 <button
+                   key={item.id}
+                   onClick={() => setActiveTab(item.id)}
+                   className={`px-3 py-1.5 rounded-[6px] text-[13px] font-medium transition-colors ${activeTab === item.id ? 'bg-[hsl(var(--col-surface))] text-[hsl(var(--col-text))]' : 'text-[hsl(var(--col-muted))] hover:text-[hsl(var(--col-text))]'}`}
+                 >
+                   {item.label}
+                 </button>
+               ))}
+             </nav>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="hidden sm:flex items-center gap-2 mr-4 text-[12px] font-mono text-[hsl(var(--col-muted))]">
+               <span className="flex items-center gap-1.5"><div className="w-2 h-2 rounded-full bg-emerald-500"/> Core Active</span>
+            </div>
+            <ThemeToggle />
+            <div className="w-px h-4 bg-[hsl(var(--col-border))]" />
+            <div className="flex items-center gap-2">
+               <div className="w-6 h-6 rounded-full bg-[hsl(var(--col-primary)/0.1)] border border-[hsl(var(--col-primary)/0.2)] flex items-center justify-center text-[10px] font-bold text-[hsl(var(--col-primary))] uppercase">
+                  {userName.substring(0,1)}
+               </div>
+            </div>
+            <button onClick={onLogout} className="text-[hsl(var(--col-muted))] hover:text-white transition-colors ml-2">
+               <LogOut className="w-4 h-4" />
             </button>
-          ))}
-        </nav>
-
-        <div className="p-4 border-t border-[hsl(var(--col-border))/0.4] space-y-1">
-          <button className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[10px] text-[13px] font-medium text-[hsl(var(--col-muted))] hover:bg-white/5 transition-all">
-            <Settings className="w-4 h-4 opacity-50" />
-            Control
-          </button>
-          <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-[10px] text-[13px] font-medium text-rose-400 group hover:bg-rose-500/10 transition-all">
-            <LogOut className="w-4 h-4 opacity-50 group-hover:opacity-100" />
-            Terminate
-          </button>
-        </div>
-      </aside>
-
-      {/* ── MAIN — Workspace ── */}
-      <main className="flex-1 flex flex-col relative overflow-hidden">
-        
-        {/* Topbar — Blurred Glass */}
-        <header className="h-16 flex-shrink-0 border-b border-[hsl(var(--col-border))/0.4] bg-[hsl(var(--col-bg))/0.4] backdrop-blur-lg flex items-center justify-between px-10 z-20">
-          <div className="flex items-center gap-3 py-1.5 px-3 rounded-lg border border-[hsl(var(--col-border))/0.5] bg-white/[0.02]">
-             <Search className="w-4 h-4 text-[hsl(var(--col-muted))]" />
-             <input type="text" placeholder="Omni-search compliance..." className="bg-transparent border-none focus:outline-none text-[13px] w-64 placeholder:opacity-30" />
           </div>
+        </div>
+      </header>
+
+      {/* ── MAIN WORKSPACE ── */}
+      <main className="max-w-7xl mx-auto px-6 pt-28">
+        <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="space-y-6">
           
-          <div className="flex items-center gap-5">
-            <ThemeToggle sidebar={true} />
-            <Bell className="w-4.5 h-4.5 text-[hsl(var(--col-muted))] hover:text-white cursor-pointer transition-colors" />
-            <div className="w-[1px] h-5 bg-[hsl(var(--col-border))/0.5]" />
-            <div className="flex items-center gap-3">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center text-[10px] font-bold text-white shadow-lg uppercase">
-                {userName.substring(0,2)}
-              </div>
-              <span className="text-[13px] font-semibold tracking-tight capitalize">{userName}</span>
-            </div>
+          {/* Top KPI Row */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+             {/* Score Metric */}
+             <motion.div variants={fadeUp} className="surface rounded-[8px] p-6 flex flex-col justify-between h-[160px] border border-[hsl(var(--col-border))] hover:border-[hsl(var(--col-primary)/0.3)] transition-colors">
+                <p className="text-[13px] font-medium text-[hsl(var(--col-muted))] flex items-center justify-between">
+                   System Compliance Score
+                   <Shield className="w-4 h-4 opacity-50" />
+                </p>
+                <div className="flex items-end gap-3">
+                   <h3 className="text-[48px] font-mono font-medium leading-[1] text-[hsl(var(--col-text))]">{score}</h3>
+                   <span className="text-[16px] text-[hsl(var(--col-muted))] mb-1.5 px-2">/ 100</span>
+                </div>
+             </motion.div>
+
+             {/* Vulnerability Metric */}
+             <motion.div variants={fadeUp} className={`surface rounded-[8px] p-6 flex flex-col justify-between h-[160px] border transition-colors ${criticalGaps > 0 ? 'border-[hsl(var(--col-amber)/0.3)] hover:border-[hsl(var(--col-amber)/0.6)]' : 'border-[hsl(var(--col-emerald)/0.3)] hover:border-[hsl(var(--col-emerald)/0.6)]'}`}>
+                <p className="text-[13px] font-medium text-[hsl(var(--col-muted))] flex items-center justify-between">
+                   Critical Gaps Detected
+                   {criticalGaps > 0 ? <AlertTriangle className="w-4 h-4 text-[hsl(var(--col-amber))]" /> : <CheckCircle2 className="w-4 h-4 text-[hsl(var(--col-emerald))]" />}
+                </p>
+                <div className="flex items-end gap-3">
+                   <h3 className={`text-[48px] font-mono font-medium leading-[1] ${criticalGaps > 0 ? 'text-[hsl(var(--col-amber))]' : 'text-[hsl(var(--col-emerald))]'}`}>{criticalGaps}</h3>
+                   <span className="text-[13px] text-[hsl(var(--col-muted))] mb-1.5 uppercase tracking-wide font-medium">Violations</span>
+                </div>
+             </motion.div>
+
+             {/* Action Card */}
+             <motion.div variants={fadeUp} className="surface rounded-[8px] p-6 flex flex-col justify-between h-[160px] border border-[hsl(var(--col-border))] bg-[hsl(var(--col-surface))]">
+                <div className="space-y-1">
+                   <p className="text-[15px] font-medium text-[hsl(var(--col-text))]">Manifest Synced</p>
+                   <p className="text-[13px] text-[hsl(var(--col-muted))]">Last validated just now</p>
+                </div>
+                <div className="flex gap-3">
+                   <button onClick={onReset} className="btn-primary flex-1 !py-2 text-[13px]">
+                     <RefreshCw className="w-3.5 h-3.5 mr-1" /> Re-Scan
+                   </button>
+                   <button className="btn-secondary !py-2 px-3 text-[13px]">
+                     Export
+                   </button>
+                </div>
+             </motion.div>
           </div>
-        </header>
 
-        {/* Content Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-10 bg-[hsl(var(--col-bg))]">
-          <motion.div initial="hidden" animate="visible" variants={{ visible: { transition: { staggerChildren: 0.08 } }}} className="max-w-6xl mx-auto space-y-10">
-            
-            {/* Legend Section */}
-            <motion.div variants={rise} className="flex items-end justify-between">
-              <div>
-                <h1 className="font-display font-black text-[34px] tracking-tight leading-tight mb-1">Compliance Snapshot</h1>
-                <p className="text-[hsl(var(--col-sub))] font-medium text-[15px]">Real-time intelligence from <span className="text-[hsl(var(--col-indigo))]">8 critical controls</span></p>
-              </div>
-              <div className="flex gap-3">
-                <button className="btn-secondary py-2 px-5 text-[13px]">
-                   Export Report
-                </button>
-                <button onClick={onReset} className="btn-primary py-2 px-6 text-[13px]">
-                   New Analysis
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Metric Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1.1fr] gap-5">
-              <motion.div variants={rise} className="surface-raise rounded-2xl p-8 border border-white/5 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 p-8">
-                  <BarChart3 className="w-10 h-10 text-[hsl(var(--col-indigo))] opacity-20 group-hover:opacity-40 transition-opacity" />
-                </div>
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--col-muted))] mb-2">Overall Score</p>
-                <h3 className="text-[44px] font-display font-black leading-none mb-3 grad-text">{score}<span className="text-[24px]">.4</span></h3>
-                <div className="flex items-center gap-2 text-[12px] font-bold text-emerald-500">
-                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                   Optimized (+4.2 pts)
-                </div>
-              </motion.div>
-
-              <motion.div variants={rise} className="surface rounded-2xl p-7 flex flex-col justify-between">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--col-muted))] mb-4">Critical Gaps</p>
+          {/* Matrix Row */}
+          <motion.div variants={fadeUp} className="surface rounded-[8px] p-8 border border-[hsl(var(--col-border))] mt-8">
+             <div className="flex items-center justify-between mb-8 pb-4 border-b border-[hsl(var(--col-border))]">
                 <div>
-                   <h3 className={`text-[38px] font-display font-black leading-none mb-1 ${criticalGaps > 0 ? "text-[hsl(var(--col-amber))]" : "text-emerald-500"}`}>
-                      {criticalGaps < 10 ? `0${criticalGaps}` : criticalGaps}
-                   </h3>
-                   <p className="text-[14px] font-medium text-[hsl(var(--col-sub))]">Remediations pending</p>
+                   <h2 className="text-[18px] font-bold text-[hsl(var(--col-text))]">Policy Matrix</h2>
+                   <p className="text-[13px] text-[hsl(var(--col-muted))] mt-1">Status of individual policy frameworks</p>
                 </div>
-              </motion.div>
+                <button className="text-[13px] font-medium text-[hsl(var(--col-primary))] hover:text-white transition-colors flex items-center gap-1">
+                   View Full Report <ChevronRight className="w-4 h-4" />
+                </button>
+             </div>
 
-              <motion.div variants={rise} className="surface rounded-2xl p-7 flex flex-col justify-between">
-                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--col-muted))] mb-4">AI Verification</p>
-                 <div>
-                    <h3 className="text-[38px] font-display font-black leading-none mb-1">99<span className="text-[20px] font-bold opacity-30">%</span></h3>
-                    <p className="text-[14px] font-medium text-[hsl(var(--col-sub))]">Confidence level</p>
-                 </div>
-              </motion.div>
-            </div>
-
-            {/* List Table */}
-            <motion.div variants={rise} className="space-y-4">
-               <div className="flex items-center justify-between px-1">
-                  <h2 className="font-display font-bold text-[20px] tracking-tight">Compliance Gaps</h2>
-                  <button className="text-[12px] font-bold text-[hsl(var(--col-indigo))] hover:underline flex items-center gap-1">
-                    See full manifest <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-               </div>
-               
-               <div className="surface rounded-2xl overflow-hidden shadow-2xl">
-                 {[
-                   { f:"SOC 2", t:"Access Management", s:"Healthy", c:"emerald" },
-                   { f:"ISO 27001", t:"Network Encryption", s:"Healthy", c:"emerald" },
-                   { f:"HIPAA", t:"Storage Protocol", s: criticalGaps > 0 ? "At Risk" : "Healthy", c: criticalGaps > 0 ? "amber" : "emerald" },
-                 ].map((row, i) => (
-                   <div key={i} className="flex items-center gap-6 px-8 py-5 border-b border-[hsl(var(--col-border))/0.3] last:border-0 hover:bg-white/[0.015] transition-colors group">
-                     <div className="w-9 h-9 rounded-lg surface-raise flex items-center justify-center text-[hsl(var(--col-muted))] group-hover:text-white transition-colors">
-                       <Shield className="w-4 h-4" />
-                     </div>
+             <div className="space-y-4">
+                {[
+                  { f:"SOC 2 Type II", t:"Identity Management", d:"AWS IAM & Root policy checks", s:"Optimal", c:"emerald" },
+                  { f:"ISO 27001", t:"Network Security", d:"VPC Peering & SGR mapping", s:"Optimal", c:"emerald" },
+                  { f:"HIPAA", t:"Storage Logic", d:"S3 Encryption-at-rest verification", s: criticalGaps > 0 ? "Flagged" : "Optimal", c: criticalGaps > 0 ? "amber" : "emerald" },
+                ].map((row, i) => (
+                  <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-[6px] hover:bg-[hsl(var(--col-surface))] border border-transparent hover:border-[hsl(var(--col-border))] transition-all group group/row">
                      <div className="flex-1">
-                       <h4 className="font-bold text-[14px] tracking-tight">{row.t}</h4>
-                       <p className="text-[11px] font-mono text-[hsl(var(--col-muted))] font-bold uppercase tracking-widest">{row.f}</p>
+                        <div className="flex items-center gap-3 mb-1">
+                           <h4 className="font-semibold text-[15px] text-[hsl(var(--col-text))]">{row.t}</h4>
+                           <span className="text-[11px] font-mono text-[hsl(var(--col-muted))] px-2 py-0.5 rounded bg-[hsl(var(--col-surface))] border border-[hsl(var(--col-border))]">
+                             {row.f}
+                           </span>
+                        </div>
+                        <p className="text-[13px] text-[hsl(var(--col-muted))]">{row.d}</p>
                      </div>
-                     <div className="flex items-center gap-2">
-                       <div className={`w-1.5 h-1.5 rounded-full ${row.c === "emerald" ? "bg-emerald-500" : "bg-amber-500"}`} />
-                       <span className={`text-[11px] font-mono font-bold uppercase tracking-widest ${row.c === "emerald" ? "text-emerald-500" : "text-amber-500"}`}>{row.s}</span>
+                     <div className="flex items-center gap-6 mt-4 sm:mt-0">
+                        <div className="flex items-center gap-2">
+                           <div className={`w-2 h-2 rounded-full ${row.c === 'emerald' ? 'bg-emerald-500' : 'bg-yellow-500'}`} />
+                           <span className="text-[13px] font-medium text-[hsl(var(--col-text))]">{row.s}</span>
+                        </div>
+                        <button className="w-8 h-8 rounded shrink-0 flex items-center justify-center hover:bg-[hsl(var(--col-border))] text-[hsl(var(--col-muted))] hover:text-white transition-colors">
+                           <MoreHorizontal className="w-4 h-4" />
+                        </button>
                      </div>
-                   </div>
-                 ))}
-               </div>
-            </motion.div>
-
+                  </div>
+                ))}
+             </div>
           </motion.div>
-        </div>
+
+        </motion.div>
       </main>
     </div>
   );
